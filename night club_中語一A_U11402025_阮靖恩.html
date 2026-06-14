@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | 頂級複合式餐酒館 - Immersive Dining & Mixology</title>
+    
+    <!-- SEO & Meta -->
+    <meta name="description" content="AURA 複合式餐酒館。融合極致味覺藝術與微醺調酒哲學的沉浸式五感空間。">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        dark: '#0a0a0a',
+                        gold: {
+                            400: '#f5c070',
+                            500: '#d4af37',
+                            600: '#aa8c2c',
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <style>
+        :root {
+            --cursor-size: 20px;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #f5f5f5;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor for custom cursor */
+        }
+
+        /* Global Noise Texture */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            mix-blend-mode: overlay;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot, .cursor-outline {
+            position: fixed;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 10000;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px; height: 8px;
+            background-color: #d4af37;
+        }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        .cursor-hover .cursor-outline {
+            width: 80px; height: 80px;
+            background-color: rgba(255,255,255,1);
+            border-color: transparent;
+            mix-blend-mode: difference;
+        }
+
+        /* WebGL Background Canvas */
+        #webgl-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* 4-Column Slice Hero */
+        .slice-bg {
+            background-image: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            filter: brightness(0.7) contrast(1.2);
+            transition: filter 0.5s ease;
+        }
+        .slice-container:hover .slice-bg {
+            filter: url(#liquid) brightness(0.8) contrast(1.2);
+        }
+
+        /* Liquid Wipe SVG Filter Placeholder */
+        .svg-filters {
+            position: absolute;
+            width: 0; height: 0;
+            pointer-events: none;
+        }
+
+        /* Typography & Utilities */
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+        }
+        .vertical-guide {
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.05), transparent);
+            z-index: 0;
+        }
+        
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Marquee */
+        .marquee-container {
+            display: flex;
+            width: 200%;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Hide Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4af37; 
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-dark">
+
+    <!-- Global Noise & Custom Cursor -->
+    <div class="noise-overlay"></div>
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- WebGL Fluid Background -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Liquid Filter Definition -->
+    <svg class="svg-filters">
+        <filter id="liquid">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" id="displacementMap" />
+        </filter>
+    </svg>
+
+    <!-- Vertical Guides (UI Standard) -->
+    <div class="vertical-guide left-[25%] hidden md:block"></div>
+    <div class="vertical-guide left-[50%] hidden md:block"></div>
+    <div class="vertical-guide left-[75%] hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 px-6 py-6 md:px-12 flex justify-between items-center mix-blend-difference text-white">
+        <div class="text-2xl font-serif font-bold tracking-[0.2em] uppercase interactive-element">
+            AURA
+        </div>
+        <div class="hidden md:flex gap-12 text-sm tracking-widest font-sans">
+            <a href="#concept" class="hover:text-gold-400 transition-colors interactive-element">CONCEPT</a>
+            <a href="#menu" class="hover:text-gold-400 transition-colors interactive-element">MENU</a>
+            <a href="#experience" class="hover:text-gold-400 transition-colors interactive-element">EXPERIENCE</a>
+        </div>
+        <div>
+            <button class="relative px-6 py-3 border border-white/30 rounded-full text-xs tracking-widest overflow-hidden group interactive-element glass-card">
+                <span class="relative z-10 transition-colors group-hover:text-dark">RESERVE</span>
+                <div class="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] z-0"></div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section: 4-Column Clip -->
+    <header class="relative w-full h-screen overflow-hidden slice-container">
+        <!-- 4 Slices -->
+        <div class="absolute inset-0 flex w-full h-full z-0">
+            <div class="hero-slice relative w-1/4 h-full overflow-hidden transform translate-y-[-100%]">
+                <div class="absolute inset-0 w-full h-full slice-bg"></div>
+            </div>
+            <div class="hero-slice relative w-1/4 h-full overflow-hidden transform translate-y-[100%]">
+                <div class="absolute inset-0 w-full h-full slice-bg"></div>
+            </div>
+            <div class="hero-slice relative w-1/4 h-full overflow-hidden transform translate-y-[-100%]">
+                <div class="absolute inset-0 w-full h-full slice-bg"></div>
+            </div>
+            <div class="hero-slice relative w-1/4 h-full overflow-hidden transform translate-y-[100%]">
+                <div class="absolute inset-0 w-full h-full slice-bg"></div>
+            </div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 w-full h-full flex flex-col justify-center items-center pointer-events-none">
+            <div class="overflow-hidden">
+                <h1 class="hero-title text-[15vw] leading-none font-serif text-white tracking-tighter opacity-0 translate-y-full">AURA</h1>
+            </div>
+            <div class="overflow-hidden mt-4">
+                <p class="hero-subtitle text-sm md:text-xl font-sans tracking-[0.4em] text-gold-400 uppercase opacity-0 translate-y-full">Dining & Mixology Lounge</p>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10 opacity-70">
+            <span class="text-[10px] tracking-widest font-sans uppercase">Scroll</span>
+            <div class="w-[1px] h-12 bg-white/30 overflow-hidden">
+                <div class="w-full h-full bg-white animate-[slideDown_1.5s_ease-in-out_infinite]"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 01: Concept (Asymmetric Design) -->
+    <section id="concept" class="relative py-32 px-6 md:px-20 z-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-20 items-center">
+            <!-- Left Text -->
+            <div class="w-full md:w-1/2">
+                <div class="flex items-center gap-4 mb-8">
+                    <span class="text-gold-500 font-serif text-xl">01</span>
+                    <div class="h-[1px] w-12 bg-gold-500/50"></div>
+                    <span class="text-xs tracking-[0.3em] text-white/50">THE CONCEPT</span>
+                </div>
+                <h2 class="text-4xl md:text-6xl font-serif leading-tight mb-8 gs-reveal">
+                    夜幕低垂時的<br>
+                    <span class="italic text-gold-400">感官盛宴</span>
+                </h2>
+                <p class="text-white/60 font-sans font-light leading-relaxed mb-10 max-w-md gs-reveal">
+                    AURA 突破傳統餐飲界線，將高端法式料理的細膩與現代分子調酒的狂野完美融合。在光影交錯的空間裡，為您獻上一場震撼五感的沉浸式味覺旅程。
+                </p>
+                <a href="#" class="inline-flex items-center gap-3 text-sm tracking-widest hover:text-gold-400 transition-colors interactive-element gs-reveal">
+                    DISCOVER MORE <iconify-icon icon="solar:arrow-right-line-duotone" class="text-xl"></iconify-icon>
+                </a>
+            </div>
+            <!-- Right Image with Parallax & Liquid -->
+            <div class="w-full md:w-1/2 relative h-[70vh] rounded-[2rem] overflow-hidden group interactive-element gs-reveal">
+                <img src="https://images.unsplash.com/photo-1544025162-8113ce21d227?q=80&w=1969&auto=format&fit=crop" 
+                     alt="Exquisite Dish" 
+                     class="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-1000 ease-[cubic-bezier(0.19,1,0.22,1)] parallax-img"
+                     style="filter: url(#liquid) brightness(0.8);">
+                <div class="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 02: Core Values (Glassmorphism Bento Box) -->
+    <section id="experience" class="relative py-32 px-6 md:px-20 z-10 bg-dark/50 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 justify-center">
+                <span class="text-gold-500 font-serif text-xl">02</span>
+                <div class="h-[1px] w-12 bg-gold-500/50"></div>
+                <span class="text-xs tracking-[0.3em] text-white/50">CORE ESSENCE</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Value 1 -->
+                <div class="glass-card rounded-[2.5rem] p-10 flex flex-col justify-between aspect-square group interactive-element gs-reveal">
+                    <iconify-icon icon="solar:chef-hat-bold-duotone" class="text-5xl text-gold-400 mb-6"></iconify-icon>
+                    <div>
+                        <h3 class="text-2xl font-serif mb-4 group-hover:-translate-y-2 transition-transform">極致味覺藝術</h3>
+                        <p class="text-white/50 text-sm leading-relaxed font-light">嚴選全球頂級珍稀食材，由星級主廚團隊以現代手法重新詮釋經典，每一口都是藝術結晶。</p>
+                    </div>
+                </div>
+                <!-- Value 2 -->
+                <div class="glass-card rounded-[2.5rem] p-10 flex flex-col justify-between aspect-square group interactive-element gs-reveal translate-y-0 md:translate-y-12">
+                    <iconify-icon icon="solar:glass-water-bold-duotone" class="text-5xl text-gold-400 mb-6"></iconify-icon>
+                    <div>
+                        <h3 class="text-2xl font-serif mb-4 group-hover:-translate-y-2 transition-transform">微醺調酒哲學</h3>
+                        <p class="text-white/50 text-sm leading-relaxed font-light">結合蒸餾、澄清、煙燻等前衛技法，為每一道餐點量身訂製專屬液體靈魂。</p>
+                    </div>
+                </div>
+                <!-- Value 3 -->
+                <div class="glass-card rounded-[2.5rem] p-10 flex flex-col justify-between aspect-square group interactive-element gs-reveal">
+                    <iconify-icon icon="solar:moon-stars-bold-duotone" class="text-5xl text-gold-400 mb-6"></iconify-icon>
+                    <div>
+                        <h3 class="text-2xl font-serif mb-4 group-hover:-translate-y-2 transition-transform">沉浸式五感空間</h3>
+                        <p class="text-white/50 text-sm leading-relaxed font-light">由國際獲獎團隊操刀室內設計，燈光、氣味與聲場完美交響，讓身心徹底遁入迷幻夜色。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 03: Mixology Fullscreen Parallax -->
+    <section class="relative w-full h-[120vh] overflow-hidden flex items-center justify-center z-10">
+        <img src="https://images.unsplash.com/photo-1470337458703-415120a41747?q=80&w=2070&auto=format&fit=crop" 
+             class="absolute inset-0 w-full h-full object-cover scale-125 parallax-bg" alt="Mixology">
+        <div class="absolute inset-0 bg-dark/60"></div>
+        
+        <div class="relative z-10 text-center px-4">
+            <h2 class="text-[10vw] font-serif leading-none text-white opacity-90 mix-blend-overlay font-bold">LIQUID <br> ALCHEMY</h2>
+        </div>
+    </section>
+
+    <!-- Section 04: Brand Partners (Infinite Marquee) -->
+    <section class="py-24 border-y border-white/5 relative z-10 bg-dark overflow-hidden">
+        <div class="text-center mb-12 text-xs tracking-[0.4em] text-white/40 uppercase">Global Partners</div>
+        <div class="marquee-container interactive-element hover:opacity-50 transition-opacity">
+            <!-- First Set -->
+            <div class="flex w-1/2 justify-around items-center px-10">
+                <iconify-icon icon="simple-icons:michelin" class="text-5xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:diageo" class="text-6xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:nespresso" class="text-5xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:opentable" class="text-4xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:moethennessy" class="text-6xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+            </div>
+            <!-- Duplicate Set for infinite effect -->
+            <div class="flex w-1/2 justify-around items-center px-10">
+                <iconify-icon icon="simple-icons:michelin" class="text-5xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:diageo" class="text-6xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:nespresso" class="text-5xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:opentable" class="text-4xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+                <iconify-icon icon="simple-icons:moethennessy" class="text-6xl text-white/30 hover:text-white transition-colors"></iconify-icon>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / CTA -->
+    <footer class="relative py-32 px-6 md:px-20 z-10 overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-col items-center text-center">
+            <h2 class="text-5xl md:text-8xl font-serif mb-8 gs-reveal">預約您的<span class="italic text-gold-400">微醺時光</span></h2>
+            <p class="text-white/50 mb-12 max-w-lg font-light gs-reveal">席次有限，為確保最極致的用餐體驗，請提前預約。期待在 AURA 與您相見。</p>
+            
+            <button class="px-12 py-5 bg-gold-500 text-dark font-semibold tracking-widest rounded-full hover:scale-105 hover:bg-white transition-all duration-300 interactive-element gs-reveal">
+                BOOK A TABLE
+            </button>
+        </div>
+        
+        <div class="mt-32 border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-white/30 font-sans tracking-widest max-w-7xl mx-auto">
+            <p>&copy; 2026 AURA DINING & BAR. ALL RIGHTS RESERVED.</p>
+            <div class="flex gap-6 mt-4 md:mt-0">
+                <a href="#" class="hover:text-white transition-colors">INSTAGRAM</a>
+                <a href="#" class="hover:text-white transition-colors">FACEBOOK</a>
+                <a href="#" class="hover:text-white transition-colors">CONTACT</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <!-- GSAP Core & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+
+    <script>
+        // Register GSAP plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const interactives = document.querySelectorAll('.interactive-element, a, button');
+
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0.1, ease: "power2.out" });
+            gsap.to(cursorOutline, { x: e.clientX, y: e.clientY, duration: 0.5, ease: "power4.out" });
+        });
+
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+        // 4-Column Slice Hero Animation
+        const tl = gsap.timeline();
+        
+        tl.to('.hero-slice', {
+            y: "0%",
+            duration: 1.5,
+            stagger: 0.15,
+            ease: "power4.inOut"
+        })
+        .to('.hero-title', {
+            y: "0%",
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out"
+        }, "-=0.8")
+        .to('.hero-subtitle', {
+            y: "0%",
+            opacity: 1,
+            duration: 1,
+            ease: "power3.out"
+        }, "-=0.6");
+
+        // Liquid Wipe effect on Hero hover via GSAP & SVG Filter
+        const displacementMap = document.querySelector('#displacementMap');
+        const heroContainer = document.querySelector('.slice-container');
+        
+        heroContainer.addEventListener('mouseenter', () => {
+            gsap.to(displacementMap, {
+                attr: { scale: 60 },
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+        heroContainer.addEventListener('mouseleave', () => {
+            gsap.to(displacementMap, {
+                attr: { scale: 0 },
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+
+        // General Scroll Reveals
+        gsap.utils.toArray('.gs-reveal').forEach(elem => {
+            gsap.fromTo(elem, 
+                { y: 50, opacity: 0 }, 
+                {
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 85%",
+                    },
+                    y: 0,
+                    opacity: 1,
+                    duration: 1,
+                    ease: "power3.out"
+                }
+            );
+        });
+
+        // Parallax Effects
+        gsap.utils.toArray('.parallax-img').forEach(img => {
+            gsap.to(img, {
+                yPercent: 20,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: img.parentElement,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+        });
+
+        gsap.to('.parallax-bg', {
+            yPercent: 30,
+            ease: "none",
+            scrollTrigger: {
+                trigger: '.parallax-bg',
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // ==========================================
+        // Three.js WebGL Fluid Background
+        // ==========================================
+        const canvas = document.querySelector('#webgl-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Custom Shader for Fluid/Liquid Gold Texture
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = vec4(position, 1.0);
+            }
+        `;
+
+        const fragmentShader = `
+            uniform float u_time;
+            uniform vec2 u_resolution;
+            varying vec2 vUv;
+
+            // Simplex noise function
+            vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+            float snoise(vec2 v){
+                const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+                        -0.577350269189626, 0.024390243902439);
+                vec2 i  = floor(v + dot(v, C.yy) );
+                vec2 x0 = v -   i + dot(i, C.xx);
+                vec2 i1;
+                i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+                vec4 x12 = x0.xyxy + C.xxzz;
+                x12.xy -= i1;
+                i = mod(i, 289.0);
+                vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+                + i.x + vec3(0.0, i1.x, 1.0 ));
+                vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+                m = m*m ;
+                m = m*m ;
+                vec3 x = 2.0 * fract(p * C.www) - 1.0;
+                vec3 h = abs(x) - 0.5;
+                vec3 ox = floor(x + 0.5);
+                vec3 a0 = x - ox;
+                m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+                vec3 g;
+                g.x  = a0.x  * x0.x  + h.x  * x0.y;
+                g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+                return 130.0 * dot(m, g);
+            }
+
+            void main() {
+                vec2 st = gl_FragCoord.xy/u_resolution.xy;
+                st.x *= u_resolution.x/u_resolution.y;
+
+                // Create fluid distortion
+                vec2 pos = vec2(st * 3.0);
+                float df = snoise(pos + u_time * 0.2);
+                pos += df * 0.5;
+                
+                float n = snoise(pos + u_time * 0.1);
+                
+                // Color mapping (Dark to Gold/Amber)
+                vec3 color1 = vec3(0.04, 0.04, 0.04); // Dark base
+                vec3 color2 = vec3(0.6, 0.4, 0.1);    // Amber/Gold
+                
+                float mixFactor = smoothstep(-0.5, 1.5, n);
+                vec3 finalColor = mix(color1, color2, mixFactor * 0.5); // Keep it subtle
+
+                gl_FragColor = vec4(finalColor, 1.0);
+            }
+        `;
+
+        const uniforms = {
+            u_time: { value: 0.0 },
+            u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+        };
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms
+        });
+
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+        scene.add(plane);
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            uniforms.u_time.value = clock.getElapsedTime();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            uniforms.u_resolution.value.set(window.innerWidth, window.innerHeight);
+        });
+
+        // Add pure CSS animation keyframes dynamically
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes slideDown {
+                0% { transform: translateY(-100%); }
+                100% { transform: translateY(100%); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
